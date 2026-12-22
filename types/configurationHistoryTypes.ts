@@ -1,30 +1,34 @@
 import { z } from 'zod';
 import { Configuration } from '../services/vehicleConfigurationService';
 
-export const ConfigurationVersionSchema = z.object({
-  version: z.number().int().positive(),
+const positiveInt = z.number().int().positive();
+const nonEmptyString = z.string().min(1);
+const reasonString = nonEmptyString.max(500);
+
+const ConfigurationVersionSchema = z.object({
+  version: positiveInt,
   configurationId: z.string().uuid(),
   snapshot: z.custom<Configuration>(),
   changedFields: z.array(z.string()),
-  changedBy: z.string().min(1),
+  changedBy: nonEmptyString,
   changedAt: z.date(),
-  changeReason: z.string().min(1).max(500),
+  changeReason: reasonString,
 });
 
 export type ConfigurationVersion = z.infer<typeof ConfigurationVersionSchema>;
 
 export type ConfigurationHistory = ConfigurationVersion[];
 
-export const RollbackRequestSchema = z.object({
-  targetVersion: z.number().int().positive(),
-  reason: z.string().min(1).max(500),
+const RollbackRequestSchema = z.object({
+  targetVersion: positiveInt,
+  reason: reasonString,
 });
 
 export type RollbackRequest = z.infer<typeof RollbackRequestSchema>;
 
-export const RollbackResultSchema = z.object({
+const RollbackResultSchema = z.object({
   success: z.boolean(),
-  newVersion: z.number().int().positive().optional(),
+  newVersion: positiveInt.optional(),
   restoredConfig: z.custom<Configuration>().optional(),
   error: z.string().optional(),
 });
